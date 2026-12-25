@@ -1,12 +1,129 @@
 [
   {
-    "request": {"items": [{"sku": "sticker", "qty": 3}, {"sku": "tshirt", "qty": 1}]},
+    "request": {
+      "items": [
+        {
+          "sku": "sticker",
+          "qty": 3
+        },
+        {
+          "sku": "tshirt",
+          "qty": 1
+        }
+      ]
+    },
     "status": 200,
-    "reply": {"lines": [{"sku": "sticker", "qty": 3, "amount": 999}, {"sku": "tshirt", "qty": 1, "amount": 2199}], "total": 3198}
+    "reply": {
+      "lines": [
+        {
+          "sku": "sticker",
+          "qty": 3,
+          "amount": 999
+        },
+        {
+          "sku": "tshirt",
+          "qty": 1,
+          "amount": 2199
+        }
+      ],
+      "total": 3198
+    }
   },
   {
-    "request": {"items": [{"sku": "boat", "qty": 1}]},
+    "request": {
+      "items": [
+        {
+          "sku": "boat",
+          "qty": 1
+        }
+      ]
+    },
     "status": 422,
-    "reply": {"error": "unknown item: boat"}
+    "reply": {
+      "error": "unknown item: boat"
+    }
+  },
+  {
+    "request": {
+      "items": [
+        {
+          "sku": "sticker",
+          "qty": 1
+        }
+      ]
+    },
+    "status": 200,
+    "reply": {
+      "lines": [
+        {
+          "sku": "sticker",
+          "qty": 1,
+          "amount": 333
+        }
+      ],
+      "discount": 0,
+      "total": 333
+    }
+  },
+  {
+    "request": {
+      "items": [
+        {
+          "sku": "mug",
+          "qty": 1
+        }
+      ],
+      "code": "SAVE10"
+    },
+    "status": 200,
+    "reply": {
+      "lines": [
+        {
+          "sku": "mug",
+          "qty": 1,
+          "amount": 1250
+        }
+      ],
+      "discount": 125,
+      "total": 1125
+    }
+  },
+  {
+    "request": {
+      "items": [
+        {
+          "sku": "sticker",
+          "qty": 2
+        }
+      ],
+      "code": "SAVE10"
+    },
+    "status": 200,
+    "reply": {
+      "lines": [
+        {
+          "sku": "sticker",
+          "qty": 2,
+          "amount": 666
+        }
+      ],
+      "discount": 67,
+      "total": 599
+    }
+  },
+  {
+    "request": {
+      "items": [
+        {
+          "sku": "mug",
+          "qty": 1
+        }
+      ],
+      "code": "NOPE"
+    },
+    "status": 422,
+    "reply": {
+      "error": "unknown code: NOPE"
+    }
   }
 ]
