@@ -20,6 +20,23 @@ class CheckoutTest(unittest.TestCase):
         with self.assertRaises(CheckoutError):
             shop.refund(order["id"], 0)
 
+    def test_code_is_forwarded_and_discount_shown(self):
+        requests = []
+        def quote(cart):
+            requests.append(cart)
+            return {"lines": [{"amount": 90}], "discount": 10, "total": 90}
+        order = Shop(quote).place([{"sku": "mug", "qty": 1}], "SAVE10")
+        self.assertEqual(requests, [{"items": [{"sku": "mug", "qty": 1}], "code": "SAVE10"}])
+        self.assertEqual((order["discount"], order["paid"]), (10, 90))
+
+    def test_rejected_code_creates_no_order(self):
+        def quote(cart):
+            raise CheckoutError("unknown code")
+        shop = Shop(quote)
+        with self.assertRaises(CheckoutError):
+            shop.place([{"sku": "mug", "qty": 1}], "BAD")
+        self.assertEqual(shop.orders, {})
+
 
 if __name__ == "__main__":
     unittest.main()
