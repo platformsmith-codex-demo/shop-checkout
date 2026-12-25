@@ -10,7 +10,8 @@
     "reply": {"error": "unknown item: boat"}
   },
   {"request":{"items":[{"sku":"poster","qty":1}]},"status":200,"reply":{"lines":[{"sku":"poster","qty":1,"amount":1805}],"discount":0,"total":1805}},
-  {"request":{"items":[{"sku":"poster","qty":1}],"code":"SAVE10"},"status":200,"reply":{"lines":[{"sku":"poster","qty":1,"amount":1805}],"discount":181,"total":1624}},
-  {"request":{"items":[{"sku":"sticker","qty":1}],"code":"SAVE10"},"status":200,"reply":{"lines":[{"sku":"sticker","qty":1,"amount":333}],"discount":33,"total":300}},
+  {"request":{"items":[{"sku":"poster","qty":1}],"code":"SAVE10"},"status":200,"reply":{"lines":[{"sku":"poster","qty":1,"amount":1624}],"discount":181,"total":1624}},
+  {"request":{"items":[{"sku":"sticker","qty":1}],"code":"SAVE10"},"status":200,"reply":{"lines":[{"sku":"sticker","qty":1,"amount":300}],"discount":33,"total":300}},
+  {"request":{"items":[{"sku":"sticker","qty":1},{"sku":"sticker","qty":1},{"sku":"sticker","qty":1}],"code":"SAVE10"},"status":200,"reply":{"lines":[{"sku":"sticker","qty":1,"amount":299},{"sku":"sticker","qty":1,"amount":300},{"sku":"sticker","qty":1,"amount":300}],"discount":100,"total":899}},
   {"request":{"items":[{"sku":"poster","qty":1}],"code":"BAD"},"status":422,"reply":{"error":"unknown code: BAD"}}
 ]
