@@ -1,0 +1,12 @@
+[
+  {
+    "request": {"items": [{"sku": "sticker", "qty": 3}, {"sku": "tshirt", "qty": 1}]},
+    "status": 200,
+    "reply": {"lines": [{"sku": "sticker", "qty": 3, "amount": 999}, {"sku": "tshirt", "qty": 1, "amount": 2199}], "total": 3198}
+  },
+  {
+    "request": {"items": [{"sku": "boat", "qty": 1}]},
+    "status": 422,
+    "reply": {"error": "unknown item: boat"}
+  }
+]
