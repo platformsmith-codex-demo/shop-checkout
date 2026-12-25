@@ -1,66 +1,71 @@
-"""Starts both real services and buys something. Needs shop-pricing cloned next to this repo."""
+"""Runs the checkout service against real replies recorded from shop-pricing (pricing_replies.json)."""
 import json
 import pathlib
-import socket
-import subprocess
-import sys
-import time
+import threading
 import unittest
 import urllib.error
 import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-PRICING = ROOT.parent / "shop-pricing"
+from checkout import Shop, handler, pricing_client
+
+RECORDED = json.loads(pathlib.Path(__file__).with_name("pricing_replies.json").read_text())
 
 
-def free_port():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+class RecordedPricing(BaseHTTPRequestHandler):
+    def do_POST(self):
+        asked = {k: v for k, v in json.loads(self.rfile.read(int(self.headers["Content-Length"]))).items() if v is not None}
+        found = next((r for r in RECORDED if r["request"] == asked), None)
+        status, reply = (found["status"], found["reply"]) if found else (500, {"error": f"no recorded reply for {asked}"})
+        data = json.dumps(reply).encode()
+        self.send_response(status)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def log_message(self, *args):
+        pass
+
+
+def serve(handler_class):
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler_class)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server, f"http://127.0.0.1:{server.server_port}"
 
 
 def post(url, body):
-    req = urllib.request.Request(url, json.dumps(body).encode(), method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=5) as r:
+        with urllib.request.urlopen(urllib.request.Request(url, json.dumps(body).encode(), method="POST"), timeout=5) as r:
             return r.status, json.load(r)
     except urllib.error.HTTPError as e:
         with e:
             return e.code, json.load(e)
 
 
-@unittest.skipUnless(PRICING.exists(), "shop-pricing is not cloned next to this repo")
 class EndToEndTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        pricing, checkout = free_port(), free_port()
-        cls.url = f"http://127.0.0.1:{checkout}"
-        cls.services = [
-            subprocess.Popen([sys.executable, PRICING / "pricing.py", str(pricing)]),
-            subprocess.Popen([sys.executable, ROOT / "checkout.py", str(checkout), f"http://127.0.0.1:{pricing}"]),
-        ]
-        for port in (pricing, checkout):
-            for _ in range(100):
-                with socket.socket() as s:
-                    if s.connect_ex(("127.0.0.1", port)) == 0:
-                        break
-                time.sleep(0.05)
+        cls.pricing, pricing_url = serve(RecordedPricing)
+        cls.checkout, cls.url = serve(handler(Shop(pricing_client(pricing_url))))
 
     @classmethod
     def tearDownClass(cls):
-        for p in cls.services:
-            p.terminate()
-            p.wait()
+        for server in (cls.checkout, cls.pricing):
+            server.shutdown()
+            server.server_close()
 
-    def test_buy_and_refund_everything(self):
-        cart = [{"sku": "sticker", "qty": 3}, {"sku": "tshirt", "qty": 1}]
-        status, order = post(self.url + "/orders", {"items": cart})
-        self.assertEqual(status, 201)
-        refunds = [post(self.url + "/refunds", {"order": order["id"], "line": i})[1]["refund"] for i in range(2)]
-        self.assertEqual(sum(refunds), order["paid"])
-
-    def test_unknown_item_is_refused(self):
-        self.assertEqual(post(self.url + "/orders", {"items": [{"sku": "boat", "qty": 1}]})[0], 422)
+    def test_every_recorded_reply(self):
+        for recorded in RECORDED:
+            with self.subTest(request=recorded["request"]):
+                status, order = post(self.url + "/orders", recorded["request"])
+                if recorded["status"] != 200:
+                    self.assertEqual(status, 422)
+                    continue
+                self.assertEqual(status, 201)
+                self.assertEqual(order["paid"], recorded["reply"]["total"])
+                refunds = [post(self.url + "/refunds", {"order": order["id"], "line": i})[1]["refund"]
+                           for i in range(len(order["lines"]))]
+                self.assertEqual(sum(refunds), order["paid"], "refunding every line must pay back what was paid")
 
 
 if __name__ == "__main__":
