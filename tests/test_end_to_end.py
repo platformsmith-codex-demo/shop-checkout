@@ -54,10 +54,23 @@ class EndToEndTest(unittest.TestCase):
 
     def test_buy_and_refund_everything(self):
         cart = [{"sku": "sticker", "qty": 3}, {"sku": "tshirt", "qty": 1}]
+        status, order = post(self.url + "/orders", {"items": cart, "code": "SAVE10"})
+        self.assertEqual(status, 201)
+        self.assertEqual(order["discount"], 320)
+        self.assertEqual(order["paid"], 2878)
+        responses = [post(self.url + "/refunds", {"order": order["id"], "line": i}) for i in range(len(cart))]
+        self.assertTrue(all(status == 200 for status, _ in responses))
+        refunds = [body["refund"] for _, body in responses]
+        self.assertEqual(sum(refunds), order["paid"])
+
+    def test_unknown_code_does_not_create_order(self):
+        cart = [{"sku": "mug", "qty": 1}]
         status, order = post(self.url + "/orders", {"items": cart})
         self.assertEqual(status, 201)
-        refunds = [post(self.url + "/refunds", {"order": order["id"], "line": i})[1]["refund"] for i in range(2)]
-        self.assertEqual(sum(refunds), order["paid"])
+        self.assertEqual(post(self.url + "/orders", {"items": cart, "code": "NOPE"})[0], 422)
+        status, next_order = post(self.url + "/orders", {"items": cart})
+        self.assertEqual(status, 201)
+        self.assertEqual(next_order["id"], order["id"] + 1)
 
     def test_unknown_item_is_refused(self):
         self.assertEqual(post(self.url + "/orders", {"items": [{"sku": "boat", "qty": 1}]})[0], 422)
