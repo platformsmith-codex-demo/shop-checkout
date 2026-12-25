@@ -73,6 +73,21 @@
           "qty": 1
         }
       ],
+      "code": "NOPE"
+    },
+    "status": 422,
+    "reply": {
+      "error": "unknown code: NOPE"
+    }
+  },
+  {
+    "request": {
+      "items": [
+        {
+          "sku": "mug",
+          "qty": 1
+        }
+      ],
       "code": "SAVE10"
     },
     "status": 200,
@@ -81,7 +96,7 @@
         {
           "sku": "mug",
           "qty": 1,
-          "amount": 1250
+          "amount": 1125
         }
       ],
       "discount": 125,
@@ -104,7 +119,39 @@
         {
           "sku": "sticker",
           "qty": 2,
-          "amount": 666
+          "amount": 599
+        }
+      ],
+      "discount": 67,
+      "total": 599
+    }
+  },
+  {
+    "request": {
+      "items": [
+        {
+          "sku": "sticker",
+          "qty": 1
+        },
+        {
+          "sku": "sticker",
+          "qty": 1
+        }
+      ],
+      "code": "SAVE10"
+    },
+    "status": 200,
+    "reply": {
+      "lines": [
+        {
+          "sku": "sticker",
+          "qty": 1,
+          "amount": 299
+        },
+        {
+          "sku": "sticker",
+          "qty": 1,
+          "amount": 300
         }
       ],
       "discount": 67,
@@ -117,13 +164,30 @@
         {
           "sku": "mug",
           "qty": 1
+        },
+        {
+          "sku": "sticker",
+          "qty": 1
         }
       ],
-      "code": "NOPE"
+      "code": "SAVE10"
     },
-    "status": 422,
+    "status": 200,
     "reply": {
-      "error": "unknown code: NOPE"
+      "lines": [
+        {
+          "sku": "mug",
+          "qty": 1,
+          "amount": 1125
+        },
+        {
+          "sku": "sticker",
+          "qty": 1,
+          "amount": 300
+        }
+      ],
+      "discount": 158,
+      "total": 1425
     }
   }
 ]

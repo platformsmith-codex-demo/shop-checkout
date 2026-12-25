@@ -63,6 +63,7 @@ class EndToEndTest(unittest.TestCase):
                     continue
                 self.assertEqual(status, 201)
                 self.assertEqual(order["paid"], recorded["reply"]["total"])
+                self.assertEqual(order["discount"], recorded["reply"].get("discount", 0))
                 refunds = [post(self.url + "/refunds", {"order": order["id"], "line": i})[1]["refund"]
                            for i in range(len(order["lines"]))]
                 self.assertEqual(sum(refunds), order["paid"], "refunding every line must pay back what was paid")
