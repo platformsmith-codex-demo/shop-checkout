@@ -3,6 +3,7 @@
 Takes orders and refunds for the demo shop. It asks `shop-pricing` for the price of a cart.
 
 - Every amount comes from `shop-pricing`. This service never works out a price or a discount.
+- `POST /orders` accepts an optional `code` and returns the pricing discount on the order. A code rejected by pricing creates no order.
 - Customers return items one line at a time. A refund pays back that line's amount, and refunding every line pays
   back exactly what the customer paid.
 

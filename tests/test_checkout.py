@@ -12,6 +12,22 @@ class CheckoutTest(unittest.TestCase):
     def test_place_order(self):
         order = Shop(fake_quote).place([{"sku": "mug", "qty": 2}])
         self.assertEqual(order["paid"], 200)
+        self.assertEqual(order["discount"], 0)
+
+    def test_code_is_forwarded_and_discount_shown(self):
+        def quote(cart):
+            self.assertEqual(cart, {"items": [{"sku": "mug", "qty": 1}], "code": "SAVE10"})
+            return {"lines": [{"sku": "mug", "qty": 1, "amount": 90}], "discount": 10, "total": 90}
+        order = Shop(quote).place([{"sku": "mug", "qty": 1}], "SAVE10")
+        self.assertEqual((order["discount"], order["paid"]), (10, 90))
+
+    def test_refused_code_does_not_create_order(self):
+        def quote(cart):
+            raise CheckoutError("unknown code")
+        shop = Shop(quote)
+        with self.assertRaises(CheckoutError):
+            shop.place([{"sku": "mug", "qty": 1}], "BAD")
+        self.assertEqual(shop.orders, {})
 
     def test_a_line_is_refunded_once(self):
         shop = Shop(fake_quote)
