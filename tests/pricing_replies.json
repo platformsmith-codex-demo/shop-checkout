@@ -81,7 +81,7 @@
         {
           "sku": "poster",
           "qty": 1,
-          "amount": 1805
+          "amount": 1624
         }
       ],
       "discount": 181,
@@ -101,6 +101,70 @@
     "status": 422,
     "reply": {
       "error": "unknown code: INVALID"
+    }
+  },
+  {
+    "request": {
+      "items": [
+        {
+          "sku": "poster",
+          "qty": 1
+        },
+        {
+          "sku": "sticker",
+          "qty": 1
+        }
+      ],
+      "code": "SAVE10"
+    },
+    "status": 200,
+    "reply": {
+      "lines": [
+        {
+          "sku": "poster",
+          "qty": 1,
+          "amount": 1624
+        },
+        {
+          "sku": "sticker",
+          "qty": 1,
+          "amount": 300
+        }
+      ],
+      "discount": 214,
+      "total": 1924
+    }
+  },
+  {
+    "request": {
+      "items": [
+        {
+          "sku": "poster",
+          "qty": 1
+        },
+        {
+          "sku": "poster",
+          "qty": 1
+        }
+      ],
+      "code": "SAVE10"
+    },
+    "status": 200,
+    "reply": {
+      "lines": [
+        {
+          "sku": "poster",
+          "qty": 1,
+          "amount": 1624
+        },
+        {
+          "sku": "poster",
+          "qty": 1,
+          "amount": 1625
+        }
+      ],
+      "discount": 361,
+      "total": 3249
     }
   }
 ]
