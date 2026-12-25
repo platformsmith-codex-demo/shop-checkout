@@ -54,13 +54,20 @@ class EndToEndTest(unittest.TestCase):
 
     def test_buy_and_refund_everything(self):
         cart = [{"sku": "sticker", "qty": 3}, {"sku": "tshirt", "qty": 1}]
-        status, order = post(self.url + "/orders", {"items": cart})
+        status, order = post(self.url + "/orders", {"items": cart, "code": "SAVE10"})
         self.assertEqual(status, 201)
+        self.assertEqual(order["discount"], 320)
+        self.assertEqual(order["paid"], 2878)
         refunds = [post(self.url + "/refunds", {"order": order["id"], "line": i})[1]["refund"] for i in range(2)]
         self.assertEqual(sum(refunds), order["paid"])
 
     def test_unknown_item_is_refused(self):
         self.assertEqual(post(self.url + "/orders", {"items": [{"sku": "boat", "qty": 1}]})[0], 422)
+
+    def test_unknown_code_is_refused(self):
+        status, result = post(self.url + "/orders", {"items": [{"sku": "mug", "qty": 1}], "code": "NOPE"})
+        self.assertEqual(status, 422)
+        self.assertIn("unknown code", result["error"])
 
 
 if __name__ == "__main__":
