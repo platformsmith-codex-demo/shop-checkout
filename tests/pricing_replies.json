@@ -69,6 +69,21 @@
     "request": {
       "items": [
         {
+          "sku": "mug",
+          "qty": 1
+        }
+      ],
+      "code": "OTHER"
+    },
+    "status": 422,
+    "reply": {
+      "error": "unknown code: OTHER"
+    }
+  },
+  {
+    "request": {
+      "items": [
+        {
           "sku": "poster",
           "qty": 1
         }
@@ -81,7 +96,7 @@
         {
           "sku": "poster",
           "qty": 1,
-          "amount": 1805
+          "amount": 1624
         }
       ],
       "discount": 181,
@@ -108,12 +123,12 @@
         {
           "sku": "sticker",
           "qty": 3,
-          "amount": 999
+          "amount": 899
         },
         {
           "sku": "tshirt",
           "qty": 1,
-          "amount": 2199
+          "amount": 1979
         }
       ],
       "discount": 320,
@@ -124,15 +139,32 @@
     "request": {
       "items": [
         {
-          "sku": "mug",
+          "sku": "poster",
+          "qty": 1
+        },
+        {
+          "sku": "poster",
           "qty": 1
         }
       ],
-      "code": "OTHER"
+      "code": "SAVE10"
     },
-    "status": 422,
+    "status": 200,
     "reply": {
-      "error": "unknown code: OTHER"
+      "lines": [
+        {
+          "sku": "poster",
+          "qty": 1,
+          "amount": 1624
+        },
+        {
+          "sku": "poster",
+          "qty": 1,
+          "amount": 1625
+        }
+      ],
+      "discount": 361,
+      "total": 3249
     }
   }
 ]
