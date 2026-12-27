@@ -17,9 +17,13 @@ class Shop:
         self.orders = {}
         self.ids = itertools.count(1)
 
-    def place(self, items):
-        quote = self.get_quote({"items": items})
-        order = {"id": next(self.ids), "lines": quote["lines"], "paid": quote["total"], "refunded": []}
+    def place(self, items, code=None):
+        cart = {"items": items}
+        if code is not None:
+            cart["code"] = code
+        quote = self.get_quote(cart)
+        order = {"id": next(self.ids), "lines": quote["lines"], "paid": quote["total"],
+                 "discount": quote.get("discount", 0), "refunded": []}
         self.orders[order["id"]] = order
         return order
 
@@ -50,7 +54,7 @@ def handler(shop):
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             try:
                 if self.path == "/orders":
-                    status, out = 201, shop.place(body["items"])
+                    status, out = 201, shop.place(body["items"], body.get("code"))
                 elif self.path == "/refunds":
                     status, out = 200, shop.refund(body["order"], body["line"])
                 else:
